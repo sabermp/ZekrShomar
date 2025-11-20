@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ذکر شمار هوشمند</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #32127A; 
+            --secondary-color: #4C1F9A;
+            --accent-color: #ffffff;
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+        }
+
+        body {
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* هدر و منو */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        /* منوی کشویی */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            padding-top: 60px;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        .sidebar-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-title {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 10px;
+        }
+
+        .sidebar-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .sidebar-section input,
+        .sidebar-section textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        .sidebar-section textarea {
+            min-height: 80px;
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .btn-add {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        .custom-dhikr-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .custom-dhikr-item {
+            background-color: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-right: 3px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .custom-dhikr-item button {
+            background-color: #ffebee;
+            color: var(--danger-color);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .sessions-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .session-sidebar-item {
+            background-color: #f0f0f0;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-right: 3px solid var(--secondary-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .session-sidebar-item:hover {
+            background-color: #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .session-sidebar-item strong {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .session-sidebar-item small {
+            color: #999;
+            display: block;
+            font-size: 0.75rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* محتوای اصلی */
+        .container {
+            background-color: white;
+            width: 95%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(50, 18, 122, 0.15);
+            padding: 20px;
+            text-align: center;
+            margin: 20px auto;
+            padding-bottom: 120px;
+        }
+
+        .date-display {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .control-panel {
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .dhikr-text-display {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-color);
+            text-align: right;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #333;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .timer-box {
+            background-color: #eee;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .counter-display {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 15px 0;
+            line-height: 1;
+            transition: transform 0.1s;
+        }
+
+        @keyframes popUp {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .counter-display.pop-animate {
+            animation: popUp 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-main {
+            background-color: var(--primary-color);
+            color: white;
+            flex-grow: 2;
+            font-size: 1.3rem;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            flex: 1;
+        }
+
+        .btn-danger {
+            background-color: #ffebee;
+            color: var(--danger-color);
+            flex: 1;
+        }
+
+        .btn-timer {
+            background-color: var(--secondary-color);
+            color: white;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .save-btn {
+            background-color: var(--success-color);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 1rem;
+            padding: 12px;
+        }
+
+        .history-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--bg-color);
+            text-align: right;
+        }
+
+        .history-section h3 {
+            color: var(--primary-color);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background-color: #f9f9f9;
+            border-right: 4px solid var(--primary-color);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-details {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            flex: 1;
+        }
+
+        .history-count {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1rem;
+        }
+
+        /* مودال‌ها */
+        .modal {
+            position: fixed;
+            z-index: 300;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 80vh;
+            box-shadow: 0 10px 40px rgba(50, 18, 122, 0.3);
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 2px solid var(--bg-color);
+            position: relative;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .session-item {
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            border-right: 5px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .session-item:hover {
+            background-color: #f0f0f0;
+            border-color: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(50, 18, 122, 0.15);
+        }
+
+        .session-item-info {
+            text-align: right;
+            flex: 1;
+        }
+
+        .session-item-dhikr {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .session-item-details {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 3px;
+        }
+
+        .session-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-right: 15px;
+        }
+
+        .session-item-actions button {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+
+        .btn-continue {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #ffebee;
+            color: var(--danger-color);
+        }
+
+        .no-sessions {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* ایجاد جلسه جدید */
+        .session-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .form-actions button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+
+        .btn-submit {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-cancel {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        /* پاسخ‌های سیستم */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: right;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* بهینه‌سازی موبایل */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.1rem;
+            }
+
+            .container {
+                width: 100%;
+                border-radius: 15px;
+                padding: 15px;
+                margin: 10px 0;
+            }
+
+            .counter-display {
+                font-size: 3.5rem;
+            }
+
+            .btn-group {
+                gap: 5px;
+            }
+
+            button {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .session-item-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        /* اسکرول کاستم */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Floating Action Button - برای برگشت به بالا */
+        .scroll-to-top-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 90;
+            box-shadow: 0 4px 12px rgba(50, 18, 122, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scroll-to-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            bottom: 20px;
+        }
+
+        .scroll-to-top-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Sticky Action Bar - دکمه‌های ثابت در پایین */
+        .sticky-action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border-top: 2px solid var(--bg-color);
+            padding: 15px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .sticky-action-bar.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sticky-action-bar button {
+            flex: 1;
+            max-width: 100px;
+            padding: 12px 10px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .sticky-action-bar .counter-small {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .sticky-action-bar .timer-small {
+            font-size: 0.75rem;
+        }
+
+        /* بهینه‌سازی موبایل برای sticky bar */
+        @media (max-width: 480px) {
+            .sticky-action-bar {
+                padding: 10px 8px;
+            }
+
+            .sticky-action-bar button {
+                max-width: 80px;
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+
+            .scroll-to-top-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+                bottom: 100px;
+            }
+
+            .scroll-to-top-btn.visible {
+                bottom: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- هدر -->
+<div class="header">
+    <h1>ذکر شمار هوشمند</h1>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+</div>
+
+<!-- منوی کشویی -->
+<div class="sidebar" id="sidebar">
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+    
+    <!-- بخش ذکرهای دلخواه -->
+    <div class="sidebar-section">
+        <div class="sidebar-title">🤲 ذکر دلخواه جدید</div>
+        
+        <label>نام ذکر</label>
+        <input type="text" id="customDhikrName" placeholder="مثلاً: استغفار">
+        
+        <label>متن ذکر</label>
+        <textarea id="customDhikrText" placeholder="متن ذکر را اینجا بنویسید..."></textarea>
+        
+        <button class="sidebar-btn btn-add" onclick="addCustomDhikr()">➕ اضافه کردن</button>
+
+        <div style="margin-top: 20px; font-size: 0.9rem; color: #999;">
+            ذکرهای دلخواه شما:
+        </div>
+        <div class="custom-dhikr-list" id="customDhikrList"></div>
+    </div>
+
+    <!-- بخش جلسات ذخیره‌شده -->
+    <div class="sidebar-section">
+        <div class="sidebar-title">📋 جلسات ذخیره‌شده</div>
+        <div class="sessions-list" id="sidebarSessionsList"></div>
+        <button class="sidebar-btn btn-add" onclick="showSessionSelector()" style="margin-top: 10px;">📂 مشاهده همه</button>
+    </div>
+</div>
+
+<!-- لایه تاریک (Overlay) -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- محتوای اصلی -->
+<div class="container">
+    <div class="date-display" id="currentDate">در حال بارگذاری تاریخ...</div>
+
+    <div id="alertContainer"></div>
+
+    <div class="control-panel">
+        <select id="dhikrSelect" onchange="updateDhikrText()">
+            <option value="ذکر دلخواه">ذکر دلخواه</option>
+            <option value="صلوات">اللهم صل علی محمد و آل محمد</option>
+            <option value="استغفار">استغفرالله ربی و اتوب الیه</option>
+            <optgroup label="ذکرهای هفته">
+                <option value="شنبه - یا رب العالمین">شنبه: یا رب العالمین</option>
+                <option value="یکشنبه - یا ذالجلال و الاکرام">یکشنبه: یا ذالجلال و الاکرام</option>
+                <option value="دوشنبه - یا قاضی الحاجات">دوشنبه: یا قاضی الحاجات</option>
+                <option value="سه شنبه - یا ارحم الراحمین">سه شنبه: یا ارحم الراحمین</option>
+                <option value="چهارشنبه - یا حی یا قیوم">چهارشنبه: یا حی یا قیوم</option>
+                <option value="پنجشنبه - لا اله الا الله الملک الحق المبین">پنجشنبه: لا اله الا الله...</option>
+                <option value="جمعه - اللهم صل علی محمد و آل محمد">جمعه: صلوات</option>
+            </optgroup>
+            <optgroup label="ذکرهای دلخواه" id="customDhikrOptgroup"></optgroup>
+        </select>
+    </div>
+
+    <div class="timer-box" id="timerDisplay">00:00</div>
+    <button class="btn-timer" id="timerBtn" onclick="toggleTimer()">▶ شروع زمان‌سنج</button>
+
+    <div class="counter-display" id="counter">0</div>
+
+    <div class="btn-group">
+        <button class="btn-secondary" onclick="updateCount(-1)">−</button>
+        <button class="btn-main" onclick="updateCount(1)">+</button>
+        <button class="btn-danger" onclick="resetCounter()">ریست</button>
+    </div>
+
+    <button class="save-btn" onclick="showSaveSessionModal()">💾 ذخیره جلسه</button>
+
+    <div class="history-section">
+        <h3>📊 آخرین جلسات</h3>
+        <ul class="history-list" id="historyList"></ul>
+    </div>
+
+    <div style="margin-top: 50px; padding: 30px 20px; background-color: #f9f9f9; border-radius: 10px; border-right: 4px solid var(--primary-color); text-align: right;">
+        <h3 style="color: var(--primary-color); margin-bottom: 20px;">📖 متن کامل ذکر</h3>
+        <div id="dhikrFullText" style="font-size: 1rem; line-height: 2.2; color: #333; text-align: right; word-wrap: break-word; white-space: pre-wrap;">
+            متن کامل ذکر اینجا نمایش داده می‌شود
+        </div>
+    </div>
+</div>
+
+<!-- دکمه برگشت به بالا -->
+<button class="scroll-to-top-btn" id="scrollToTopBtn" onclick="scrollToTop()">⬆️</button>
+
+<!-- Sticky Action Bar -->
+<div class="sticky-action-bar" id="stickyActionBar">
+    <button class="btn-secondary" onclick="updateCount(-1)">
+        <div>−</div>
+    </button>
+    <button class="btn-main" onclick="updateCount(1)">
+        <div class="counter-small" id="stickyCounter">0</div>
+    </button>
+    <button class="btn-danger" onclick="resetCounter()">
+        <div>ریست</div>
+    </button>
+    <div style="text-align: center; padding: 0 10px; font-size: 0.85rem; color: #666;">
+        <div class="timer-small" id="stickyTimer">00:00</div>
+    </div>
+</div>
+
+<!-- مودال ذخیره جلسه -->
+<div class="modal" id="saveSessionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <button class="modal-close" onclick="closeSaveSessionModal()">&times;</button>
+            <h2>ذخیره جلسه</h2>
+        </div>
+        <div class="modal-body">
+            <div class="session-form">
+                <div class="form-group">
+                    <label>نام جلسه</label>
+                    <input type="text" id="sessionName" placeholder="مثلاً: جلسه شنبه صبح">
+                </div>
+                <div class="form-group">
+                    <label>یادداشت (اختیاری)</label>
+                    <input type="text" id="sessionNote" placeholder="یادداشتی برای این جلسه...">
+                </div>
+                <div class="form-actions">
+                    <button class="form-actions button btn-submit" onclick="confirmSaveSession()">✓ ذخیره</button>
+                    <button class="form-actions button btn-cancel" onclick="closeSaveSessionModal()">✕ انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال انتخاب جلسه برای ادامه -->
+<div class="modal" id="sessionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <button class="modal-close" onclick="closeSessionModal()">&times;</button>
+            <h2>انتخاب جلسه برای ادامه</h2>
+        </div>
+        <div class="modal-body">
+            <ul class="session-list" id="sessionList"></ul>
+            <div id="noSessions" class="no-sessions" style="display: none;">جلسه‌ای ذخیره نشده است</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== متغیرهای اصلی ==========
+    let count = 0;
+    let timerInterval;
+    let seconds = 0;
+    let isTimerRunning = false;
+    let savedHistory = [];
+    let customDhikrs = {};
+    let dhikrTexts = {};
+
+    // المان‌های DOM
+    const counterEl = document.getElementById('counter');
+    const timerEl = document.getElementById('timerDisplay');
+    const timerBtn = document.getElementById('timerBtn');
+    const dateEl = document.getElementById('currentDate');
+    const dhikrSelect = document.getElementById('dhikrSelect');
+    const historyListEl = document.getElementById('historyList');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const customDhikrList = document.getElementById('customDhikrList');
+    const sidebarSessionsList = document.getElementById('sidebarSessionsList');
+    const customDhikrOptgroup = document.getElementById('customDhikrOptgroup');
+    const alertContainer = document.getElementById('alertContainer');
+
+    // ========== متون ذکرهای پیش‌فرض ==========
+    const defaultDhikrTexts = {
+        'ذکر دلخواه': 'ذکری انتخاب کنید یا یک ذکر دلخواه اضافه کنید',
+        'صلوات': 'اللهم صل علی محمد و آل محمد و عجل فرجهم',
+        'استغفار': 'استغفرالله ربی و اتوب الیه',
+        'شنبه - یا رب العالمین': 'یا رب العالمین',
+        'یکشنبه - یا ذالجلال و الاکرام': 'یا ذالجلال و الاکرام',
+        'دوشنبه - یا قاضی الحاجات': 'یا قاضی الحاجات',
+        'سه شنبه - یا ارحم الراحمین': 'یا ارحم الراحمین',
+        'چهارشنبه - یا حی یا قیوم': 'یا حی یا قیوم',
+        'پنجشنبه - لا اله الا الله الملک الحق المبین': 'لا اله الا الله الملک الحق المبین',
+        'جمعه - اللهم صل علی محمد و آل محمد': 'اللهم صل علی محمد و آل محمد'
+    };
+
+    // ========== بارگذاری داده‌ها ==========
+    function loadData() {
+        const historyData = localStorage.getItem('dhikrHistory');
+        const customDhikrsData = localStorage.getItem('customDhikrs');
+        
+        savedHistory = historyData ? JSON.parse(historyData) : [];
+        customDhikrs = customDhikrsData ? JSON.parse(customDhikrsData) : {};
+        
+        dhikrTexts = { ...defaultDhikrTexts, ...customDhikrs };
+    }
+
+    // ========== ذخیره داده‌ها ==========
+    function saveData() {
+        localStorage.setItem('dhikrHistory', JSON.stringify(savedHistory));
+        localStorage.setItem('customDhikrs', JSON.stringify(customDhikrs));
+    }
+
+    // ========== نمایش هشدار ==========
+    function showAlert(message, type = 'success') {
+        alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+            alertContainer.innerHTML = '';
+        }, 3000);
+    }
+
+    // ========== منوی کشویی ==========
+    function toggleSidebar() {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    }
+
+    // ========== ذکرهای دلخواه ==========
+    function addCustomDhikr() {
+        const name = document.getElementById('customDhikrName').value.trim();
+        const text = document.getElementById('customDhikrText').value.trim();
+
+        if (!name || !text) {
+            showAlert('لطفاً نام و متن ذکر را وارد کنید', 'warning');
+            return;
+        }
+
+        // بررسی تکراری بودن نام
+        if (customDhikrs[name]) {
+            if (!confirm(`ذکری با نام "${name}" وجود دارد. آیا جایگزین شود؟`)) {
+                return;
+            }
+        }
+
+        customDhikrs[name] = text;
+        dhikrTexts[name] = text;
+        saveData();
+
+        // پاک‌کردن فرم
+        document.getElementById('customDhikrName').value = '';
+        document.getElementById('customDhikrText').value = '';
+
+        // به‌روزرسانی لیست‌ها
+        renderCustomDhikrs();
+        updateDhikrSelect();
+        showAlert(`ذکر "${name}" اضافه شد ✓`, 'success');
+    }
+
+    function renderCustomDhikrs() {
+        customDhikrList.innerHTML = '';
+        
+        if (Object.keys(customDhikrs).length === 0) {
+            customDhikrList.innerHTML = '<div style="color: #999; padding: 10px;">ذکری اضافه نشده‌است</div>';
+            return;
+        }
+
+        Object.entries(customDhikrs).forEach(([name, text]) => {
+            const item = document.createElement('div');
+            item.className = 'custom-dhikr-item';
+            item.innerHTML = `
+                <button onclick="deleteCustomDhikr('${name.replace(/'/g, "\\'")}')">🗑️ حذف</button>
+                <div>
+                    <strong>${name}</strong>
+                    <small style="display: block; color: #999; margin-top: 3px;">${text.substring(0, 40)}...</small>
+                </div>
+            `;
+            customDhikrList.appendChild(item);
+        });
+    }
+
+    function deleteCustomDhikr(name) {
+        if (confirm(`ذکر "${name}" حذف شود؟`)) {
+            delete customDhikrs[name];
+            delete dhikrTexts[name];
+            saveData();
+            renderCustomDhikrs();
+            updateDhikrSelect();
+            showAlert('ذکر حذف شد', 'success');
+        }
+    }
+
+    function updateDhikrSelect() {
+        customDhikrOptgroup.innerHTML = '';
+        Object.keys(customDhikrs).forEach(name => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            customDhikrOptgroup.appendChild(option);
+        });
+    }
+
+    function updateDhikrText() {
+        const selected = dhikrSelect.value;
+        const text = dhikrTexts[selected] || 'متن ذکر موجود نیست';
+        
+        // نمایش متن کامل پایین
+        document.getElementById('dhikrFullText').textContent = text;
+    }
+
+    // ========== تاریخ شمسی ==========
+    function setDate() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const persianDate = now.toLocaleDateString('fa-IR', options);
+        dateEl.textContent = persianDate;
+
+        if (count === 0) {
+            autoSelectDailyDhikr(now.getDay());
+        }
+    }
+
+    function autoSelectDailyDhikr(dayIndex) {
+        const mapping = {
+            6: 'شنبه - یا رب العالمین',
+            0: 'یکشنبه - یا ذالجلال و الاکرام',
+            1: 'دوشنبه - یا قاضی الحاجات',
+            2: 'سه شنبه - یا ارحم الراحمین',
+            3: 'چهارشنبه - یا حی یا قیوم',
+            4: 'پنجشنبه - لا اله الا الله الملک الحق المبین',
+            5: 'جمعه - اللهم صل علی محمد و آل محمد'
+        };
+        const target = mapping[dayIndex];
+        if (target) {
+            dhikrSelect.value = target;
+            updateDhikrText();
+        }
+    }
+
+    // ========== شمارنده ==========
+    function updateCount(val) {
+        if (count + val < 0) return;
+
+        count += val;
+        counterEl.textContent = count;
+        document.getElementById('stickyCounter').textContent = count;
+        
+        // اضافه کردن انیمیشن pop
+        counterEl.classList.remove('pop-animate');
+        void counterEl.offsetWidth; // Trigger reflow
+        counterEl.classList.add('pop-animate');
+
+        if (!isTimerRunning && val > 0 && seconds === 0) {
+            toggleTimer();
+        }
+    }
+
+    function resetCounter() {
+        if (confirm('آیا مطمئن هستید؟')) {
+            count = 0;
+            counterEl.textContent = 0;
+            document.getElementById('stickyCounter').textContent = 0;
+            stopTimer();
+            seconds = 0;
+            updateTimerDisplay();
+            showAlert('شمارنده ریست شد', 'success');
+        }
+    }
+
+    // ========== تایمر ==========
+    function toggleTimer() {
+        if (isTimerRunning) {
+            stopTimer();
+        } else {
+            startTimer();
+        }
+    }
+
+    function startTimer() {
+        isTimerRunning = true;
+        timerBtn.textContent = '⏸ توقف زمان‌سنج';
+        timerBtn.style.backgroundColor = '#e74c3c';
+
+        timerInterval = setInterval(() => {
+            seconds++;
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function stopTimer() {
+        isTimerRunning = false;
+        timerBtn.textContent = '▶ ادامه زمان‌سنج';
+        timerBtn.style.backgroundColor = 'var(--secondary-color)';
+        clearInterval(timerInterval);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        timerEl.textContent = timeStr;
+        document.getElementById('stickyTimer').textContent = timeStr;
+    }
+
+    // ========== ذخیره جلسه ==========
+    function showSaveSessionModal() {
+        if (count === 0) {
+            showAlert('ذکری برای ذخیره وجود ندارد!', 'warning');
+            return;
+        }
+        document.getElementById('saveSessionModal').classList.add('show');
+        document.getElementById('sessionName').focus();
+    }
+
+    function closeSaveSessionModal() {
+        document.getElementById('saveSessionModal').classList.remove('show');
+        document.getElementById('sessionName').value = '';
+        document.getElementById('sessionNote').value = '';
+    }
+
+    function confirmSaveSession() {
+        const sessionName = document.getElementById('sessionName').value.trim();
+        const sessionNote = document.getElementById('sessionNote').value.trim();
+
+        if (!sessionName) {
+            showAlert('لطفاً نام جلسه را وارد کنید', 'warning');
+            return;
+        }
+
+        // بررسی تکراری بودن نام
+        const isDuplicate = savedHistory.some(s => s.name === sessionName);
+        if (isDuplicate && !confirm(`جلسه‌ای با نام "${sessionName}" وجود دارد. جایگزین شود؟`)) {
+            return;
+        }
+
+        const sessionData = {
+            id: Date.now(),
+            name: sessionName,
+            dhikr: dhikrSelect.value,
+            dhikrText: dhikrTextDisplay.textContent,
+            count: count,
+            duration: timerEl.textContent,
+            note: sessionNote,
+            date: dateEl.textContent
+        };
+
+        // حذف جلسه قدیمی اگر نام تکراری بود
+        savedHistory = savedHistory.filter(s => s.name !== sessionName);
+        savedHistory.unshift(sessionData);
+        saveData();
+
+        closeSaveSessionModal();
+        renderHistory();
+        renderSidebarSessions();
+
+        // ریست کردن برای جلسه بعدی
+        count = 0;
+        counterEl.textContent = 0;
+        document.getElementById('stickyCounter').textContent = 0;
+        stopTimer();
+        seconds = 0;
+        updateTimerDisplay();
+        timerBtn.textContent = '▶ شروع زمان‌سنج';
+
+        showAlert(`جلسه "${sessionName}" ذخیره شد ✓`, 'success');
+    }
+
+    // ========== نمایش تاریخچه ==========
+    function renderHistory() {
+        historyListEl.innerHTML = '';
+        
+        if (savedHistory.length === 0) {
+            historyListEl.innerHTML = '<li style="text-align: center; color: #999; padding: 20px;">تاریخچه خالی است</li>';
+            return;
+        }
+
+        savedHistory.slice(0, 5).forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            li.innerHTML = `
+                <div class="history-details">
+                    <strong>${item.name}</strong>
+                    <span style="color:#888; font-size:0.75rem;">${item.date}</span>
+                    <span style="color:#888; font-size:0.75rem;">⏱️ ${item.duration}</span>
+                </div>
+                <span class="history-count">${item.count}</span>
+            `;
+            historyListEl.appendChild(li);
+        });
+    }
+
+    function renderSidebarSessions() {
+        sidebarSessionsList.innerHTML = '';
+        
+        if (savedHistory.length === 0) {
+            sidebarSessionsList.innerHTML = '<div style="color: #999; padding: 10px;">جلسه‌ای ذخیره نشده‌است</div>';
+            return;
+        }
+
+        savedHistory.slice(0, 5).forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'session-sidebar-item';
+            div.onclick = () => continueSession(index);
+            div.innerHTML = `
+                <strong>${item.name}</strong>
+                <small>${item.dhikr}</small>
+                <small>تعداد: ${item.count}</small>
+            `;
+            sidebarSessionsList.appendChild(div);
+        });
+    }
+
+    // ========== انتخاب و ادامه جلسه ==========
+    function showSessionSelector() {
+        const sessionList = document.getElementById('sessionList');
+        const noSessions = document.getElementById('noSessions');
+
+        sessionList.innerHTML = '';
+
+        if (savedHistory.length === 0) {
+            noSessions.style.display = 'block';
+        } else {
+            noSessions.style.display = 'none';
+            savedHistory.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'session-item';
+                li.innerHTML = `
+                    <div class="session-item-info">
+                        <div class="session-item-dhikr">${item.name}</div>
+                        <div class="session-item-details">${item.dhikr}</div>
+                        <div class="session-item-details">${item.date} | ⏱️ ${item.duration}</div>
+                        <div class="session-item-details">تعداد: ${item.count}</div>
+                    </div>
+                    <div class="session-item-actions">
+                        <button class="btn-continue" onclick="continueSession(${index})">▶ ادامه</button>
+                        <button class="btn-delete" onclick="deleteSession(${index})">🗑️ حذف</button>
+                    </div>
+                `;
+                sessionList.appendChild(li);
+            });
+        }
+
+        document.getElementById('sessionModal').classList.add('show');
+    }
+
+    function closeSessionModal() {
+        document.getElementById('sessionModal').classList.remove('show');
+    }
+
+    function continueSession(index) {
+        if (index < 0 || index >= savedHistory.length) return;
+
+        const session = savedHistory[index];
+
+        dhikrSelect.value = session.dhikr;
+        count = session.count;
+        counterEl.textContent = count;
+
+        const timeParts = session.duration.split(':');
+        seconds = parseInt(timeParts[0]) * 60 + parseInt(timeParts[1]);
+        updateTimerDisplay();
+        updateDhikrText();
+
+        closeSessionModal();
+        renderHistory();
+        renderSidebarSessions();
+        toggleSidebar();
+
+        showAlert(`جلسه "${session.name}" بارگذاری شد ✓`, 'success');
+    }
+
+    function deleteSession(index) {
+        if (confirm('آیا این جلسه حذف شود؟')) {
+            savedHistory.splice(index, 1);
+            saveData();
+            showSessionSelector();
+            renderHistory();
+            renderSidebarSessions();
+            showAlert('جلسه حذف شد', 'success');
+        }
+    }
+
+    // ========== بستن مودال‌ها با کلیک بیرونی ==========
+    window.onclick = function(event) {
+        const saveModal = document.getElementById('saveSessionModal');
+        const sessionModal = document.getElementById('sessionModal');
+        
+        if (event.target === saveModal) {
+            closeSaveSessionModal();
+        }
+        if (event.target === sessionModal) {
+            closeSessionModal();
+        }
+    };
+
+    // ========== راه‌اندازی اولیه ==========
+    window.addEventListener('load', () => {
+        loadData();
+        setDate();
+        updateDhikrSelect();
+        updateDhikrText();
+        renderHistory();
+        renderCustomDhikrs();
+        renderSidebarSessions();
+        setupScrollListeners();
+    });
+
+    // ========== مدیریت اسکرول ==========
+    function setupScrollListeners() {
+        window.addEventListener('scroll', handleScroll);
+    }
+
+    function handleScroll() {
+        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+        const stickyActionBar = document.getElementById('stickyActionBar');
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrolled = window.scrollY;
+
+        // نمایش دکمه برگشت به بالا اگر 400px اسکرول شده باشد
+        if (scrolled > 400) {
+            scrollToTopBtn.classList.add('visible');
+        } else {
+            scrollToTopBtn.classList.remove('visible');
+        }
+
+        // نمایش sticky action bar وقتی کاربر تا 70% صفحه اسکرول کند
+        if (scrolled > scrollHeight * 0.5) {
+            stickyActionBar.classList.add('visible');
+        } else {
+            stickyActionBar.classList.remove('visible');
+        }
+    }
+
+    function scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+</script>
+
+</body>
+</html>
